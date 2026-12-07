@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Livraria Capivara — Acervo Literário</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-livraria sticky-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#inicio">
+                <span class="fs-4">🦫</span>
+                <span>Livraria <span class="texto-dourado">Capivara</span></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Alternar navegação">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menuPrincipal">
+                <ul class="navbar-nav ms-auto gap-lg-3">
+                    <li class="nav-item"><a class="nav-link" href="#secaoCatalogo">Catálogo de Livros</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#secaoSobre">Sobre a Livraria</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#secaoCadastro">Gerenciar Acervo</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header id="inicio" class="hero-livraria py-5">
+        <div class="container py-3">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <span class="badge badge-editorial mb-3 px-3 py-2">
+                        <i class="bi bi-bookmark-star me-1"></i> Livraria Independente &amp; Café Literário
+                    </span>
+                    <h1 class="display-4 fw-bold mb-3">Histórias que atravessam mundos e gerações</h1>
+                    <p class="lead mb-4 texto-suave">
+                        Bem-vindo à <strong>Livraria Capivara</strong>. Explore nossa seleção especial de fantasia, sagas épicas, romances e aventuras com descontos exclusivos no catálogo digital.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="#secaoCatalogo" class="btn btn-dourado btn-lg px-4">
+                            <i class="bi bi-book-half me-2"></i>Ver Catálogo
+                        </a>
+                        <a href="#secaoSobre" class="btn btn-outline-light btn-lg px-4">
+                            Conhecer a Livraria
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-4 d-none d-lg-block">
+                    <div class="cartao-destaque-hero p-4 rounded-4">
+                        <p class="small text-uppercase fw-bold texto-dourado mb-2">Destaques do Mês</p>
+                        <ul class="list-unstyled mb-0 d-grid gap-2 small">
+                            <li><i class="bi bi-check2-circle texto-dourado me-2"></i>Sagas de Cassandra Clare &amp; Jennifer L. Armentrout</li>
+                            <li><i class="bi bi-check2-circle texto-dourado me-2"></i>Até 25% de desconto em títulos selecionados</li>
+                            <li><i class="bi bi-check2-circle texto-dourado me-2"></i>Clube de Leitura todo sábado às 16h</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container my-5">
+
+        <div id="alertaGeral" class="alert d-none shadow-sm" role="alert"></div>
+
+        <!-- Catálogo -->
+        <section id="secaoCatalogo" class="mb-5">
+            <div class="painel-busca p-4 rounded-4 shadow-sm mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                    <div>
+                        <h2 class="h3 fw-bold titulo-verde mb-1">
+                            <i class="bi bi-bookshelf me-2"></i>Catálogo de Livros
+                        </h2>
+                        <p class="text-muted small mb-0">Pesquise pelo título ou filtre por gênero literário</p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge selo-contador">Total: <strong id="contadorTotal">0</strong></span>
+                        <span class="badge selo-contador">Exibidos: <strong id="contadorExibidos">0</strong></span>
+                        <span class="badge selo-fantasia">Fantasia: <strong id="contadorEspecifico">0</strong></span>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label for="campoBusca" class="form-label visually-hidden">Buscar livro</label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                            <input type="search" id="campoBusca" class="form-control border-start-0" placeholder="Digite o nome do livro (ex: Fate, Fallen, Bane)...">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="filtroCategoria" class="form-label visually-hidden">Filtrar por categoria</label>
+                        <select id="filtroCategoria" class="form-select form-select-lg">
+                            <option value="">Todas as categorias</option>
+                            <option value="Fantasia">Fantasia</option>
+                            <option value="Romance">Romance</option>
+                            <option value="Aventura">Aventura</option>
+                            <option value="Séries e Sagas">Séries e Sagas</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="mensagemVazia" class="alert alert-warning text-center d-none shadow-sm" role="status">
+                Nenhum produto encontrado.
+            </div>
+
+            <div id="listaProdutos" class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4"></div>
+        </section>
+
+        <!-- Sobre a Livraria -->
+        <section id="secaoSobre" class="my-5 pt-3">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="row g-0">
+                    <div class="col-lg-5 bloco-sobre-lateral p-4 p-md-5 text-white d-flex flex-column justify-content-between">
+                        <div>
+                            <span class="badge badge-editorial mb-3">Nossa História</span>
+                            <h2 class="h3 fw-bold mb-3">Sobre a Livraria Capivara</h2>
+                            <p class="opacity-75">
+                                Fundada em São Raimundo Nonato, a <strong>Livraria Capivara</strong> nasceu do desejo de criar um espaço tranquilo, acolhedor e inspirador para leitores de todas as idades.
+                            </p>
+                            <p class="opacity-75 mb-0">
+                                Assim como o animal símbolo que inspira nosso nome, acreditamos na leitura sem pressa, na boa companhia e na descoberta de novos universos a cada página.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-top border-light border-opacity-25 small">
+                            <p class="mb-1"><i class="bi bi-geo-alt-fill texto-dourado me-2"></i>Centro, São Raimundo Nonato - PI</p>
+                            <p class="mb-0"><i class="bi bi-clock-fill texto-dourado me-2"></i>Segunda a Sábado: 08h às 19h</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-7 bg-white p-4 p-md-5">
+                        <h3 class="h5 fw-bold titulo-verde mb-4">O que você encontra por aqui</h3>
+                        <div class="row g-4">
+                            <div class="col-sm-6">
+                                <div class="d-flex gap-3">
+                                    <div class="icone-sobre rounded-3"><i class="bi bi-magic"></i></div>
+                                    <div>
+                                        <h4 class="h6 fw-bold mb-1">Sagas &amp; Fantasia</h4>
+                                        <p class="small text-muted mb-0">Coleções completas de mundos mágicos, caçadores de sombras e reinos épicos.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="d-flex gap-3">
+                                    <div class="icone-sobre rounded-3"><i class="bi bi-heart-fill"></i></div>
+                                    <div>
+                                        <h4 class="h6 fw-bold mb-1">Romances Marcantes</h4>
+                                        <p class="small text-muted mb-0">Histórias envolventes que conquistaram leitores no Brasil e no mundo.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="d-flex gap-3">
+                                    <div class="icone-sobre rounded-3"><i class="bi bi-people-fill"></i></div>
+                                    <div>
+                                        <h4 class="h6 fw-bold mb-1">Clube do Livro Capivara</h4>
+                                        <p class="small text-muted mb-0">Encontros semanais gratuitos para debates literários e troca de indicações.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="d-flex gap-3">
+                                    <div class="icone-sobre rounded-3"><i class="bi bi-percent"></i></div>
+                                    <div>
+                                        <h4 class="h6 fw-bold mb-1">Preços Acessíveis</h4>
+                                        <p class="small text-muted mb-0">Promoções permanentes atualizadas diretamente no nosso catálogo online.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Administração do Acervo -->
+        <section id="secaoCadastro" class="mt-5 pt-2">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h4 fw-bold titulo-verde mb-0">
+                    <i class="bi bi-pencil-square me-2"></i>Administração do Acervo
+                </h2>
+                <button type="button" id="btnAlternarFormulario" class="btn btn-outline-secondary btn-sm">
+                    Ocultar formulário
+                </button>
+            </div>
+
+            <div id="containerFormulario" class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header cabecalho-form d-flex justify-content-between align-items-center py-3 px-4">
+                    <h3 id="tituloFormulario" class="h6 mb-0 fw-bold">Cadastrar novo livro</h3>
+                    <span id="badgeModoEdicao" class="badge bg-warning text-dark d-none">Modo de edição</span>
+                </div>
+                <div class="card-body p-4 bg-white">
+                    <form id="formProduto" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="campoNome" class="form-label fw-semibold">Nome do livro *</label>
+                                <input type="text" class="form-control" id="campoNome" placeholder="Ex: Cidade dos Ossos">
+                                <div id="erroNome" class="invalid-feedback"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="campoCategoria" class="form-label fw-semibold">Categoria *</label>
+                                <select class="form-select" id="campoCategoria">
+                                    <option value="">Selecione uma categoria</option>
+                                    <option value="Fantasia">Fantasia</option>
+                                    <option value="Romance">Romance</option>
+                                    <option value="Aventura">Aventura</option>
+                                    <option value="Séries e Sagas">Séries e Sagas</option>
+                                </select>
+                                <div id="erroCategoria" class="invalid-feedback"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="campoAutor" class="form-label fw-semibold">Autor *</label>
+                                <input type="text" class="form-control" id="campoAutor" placeholder="Ex: Cassandra Clare">
+                                <div id="erroAutor" class="invalid-feedback"></div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label for="campoPreco" class="form-label fw-semibold">Preço (R$) *</label>
+                                <input type="number" step="0.01" class="form-control" id="campoPreco" placeholder="0,00">
+                                <div id="erroPreco" class="invalid-feedback"></div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label for="campoDesconto" class="form-label fw-semibold">Desconto (%) *</label>
+                                <input type="number" step="1" class="form-control" id="campoDesconto" placeholder="0 a 100">
+                                <div id="erroDesconto" class="invalid-feedback"></div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 d-flex gap-2">
+                            <button type="submit" id="btnSalvar" class="btn btn-dourado px-4">Cadastrar produto</button>
+                            <button type="button" id="btnCancelarEdicao" class="btn btn-outline-secondary d-none">Cancelar edição</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal de Exclusão -->
+    <div class="modal fade" id="modalExclusao" tabindex="-1" aria-labelledby="tituloModalExclusao" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header navbar-livraria text-white">
+                    <h3 class="modal-title h5 fw-bold" id="tituloModalExclusao">Confirmar exclusão</h3>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body py-4">
+                    <p class="mb-0">Tem certeza que deseja excluir o livro <strong id="nomeProdutoExclusao"></strong>?</p>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" id="btnConfirmarExclusao" class="btn btn-danger">Excluir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer id="rodape" class="footer-livraria text-light py-4 mt-auto">
+        <div class="container text-center">
+            <p class="mb-1 fw-bold fs-5">🦫 Livraria <span class="texto-dourado">Capivara</span></p>
+            <p class="small mb-2 opacity-75">Leitura, fantasia e boas histórias em São Raimundo Nonato.</p>
+            <p class="small mb-1">Desenvolvido individualmente por: <strong>Marcos Danilo Paes dos Santos</strong></p>
+            <p class="small opacity-50 mb-0">IFPI - Campus São Raimundo Nonato | Desenvolvimento Front-End II (2026)</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let produtos = [
+            { id: 1, nome: "As Crônicas de Bane", categoria: "Fantasia", autor: "Cassandra Clare, Sarah Rees Brennan e Maureen Johnson", serie: "Os Instrumentos Mortais • Editora Galera", sinopse: "Coletânea de contos sobre a vida e as aventuras do enigmático feiticeiro Magnus Bane ao longo dos séculos.", preco: 50.00, desconto: 10 },
+            { id: 2, nome: "Fate: A Saga Winx - O Caminho das Fadas", categoria: "Fantasia", autor: "Ava Corrigan", serie: "Fate: A Saga Winx • Editora Principis", sinopse: "Bloom descobre seus poderes de fogo e entra para Alfea, uma escola mágica no Outro Mundo.", preco: 40.00, desconto: 20 },
+            { id: 3, nome: "Fallen", categoria: "Romance", autor: "Lauren Kate", serie: "Série Fallen (Vol. 1) • Editora Galera", sinopse: "Luce é enviada para o reformatório Sword & Cross e sente uma conexão inexplicável com o misterioso Daniel.", preco: 45.00, desconto: 10 },
+            { id: 4, nome: "Os Instrumentos Mortais: Cidade dos Ossos", categoria: "Séries e Sagas", autor: "Cassandra Clare", serie: "Os Instrumentos Mortais (Vol. 1) • Editora Galera", sinopse: "Clary Fray descobre o mundo oculto dos Caçadores de Sombras após presenciar um crime invisível aos humanos.", preco: 60.00, desconto: 25 },
+            { id: 5, nome: "Fate: A Saga Winx - Acendendo a Chama", categoria: "Aventura", autor: "Sarah Rees Brennan", serie: "Fate: A Saga Winx • Editora Principis", sinopse: "Enquanto os Queimados ameaçam Alfea, Bloom e suas amigas precisam unir forças para dominar sua magia.", preco: 45.00, desconto: 0 },
+            { id: 6, nome: "Um Reino de Carne e Fogo", categoria: "Séries e Sagas", autor: "Jennifer L. Armentrout", serie: "Sangue e Cinzas (Vol. 2) • Editora Galera", sinopse: "Poppy enfrenta segredos, traições e uma guerra iminente após descobrir a verdadeira identidade de Hawke.", preco: 70.00, desconto: 15 },
+            { id: 7, nome: "De Sangue e Cinzas", categoria: "Romance", autor: "Jennifer L. Armentrout", serie: "Sangue e Cinzas (Vol. 1) • Editora Galera", sinopse: "Escolhida como a Donzela do reino, Poppy vive isolada até conhecer um guarda que desafia todas as regras.", preco: 65.00, desconto: 20 }
+        ];
+
+        let proximoId = 8;
+        let idEmEdicao = null;
+        let idParaExcluir = null;
+
+        const formProduto = document.getElementById("formProduto");
+        const containerFormulario = document.getElementById("containerFormulario");
+        const btnAlternarFormulario = document.getElementById("btnAlternarFormulario");
+        const tituloFormulario = document.getElementById("tituloFormulario");
+        const badgeModoEdicao = document.getElementById("badgeModoEdicao");
+
+        const campoNome = document.getElementById("campoNome");
+        const campoCategoria = document.getElementById("campoCategoria");
+        const campoAutor = document.getElementById("campoAutor");
+        const campoPreco = document.getElementById("campoPreco");
+        const campoDesconto = document.getElementById("campoDesconto");
+
+        const erroNome = document.getElementById("erroNome");
+        const erroCategoria = document.getElementById("erroCategoria");
+        const erroAutor = document.getElementById("erroAutor");
+        const erroPreco = document.getElementById("erroPreco");
+        const erroDesconto = document.getElementById("erroDesconto");
+
+        const btnSalvar = document.getElementById("btnSalvar");
+        const btnCancelarEdicao = document.getElementById("btnCancelarEdicao");
+
+        const campoBusca = document.getElementById("campoBusca");
+        const filtroCategoria = document.getElementById("filtroCategoria");
+        const listaProdutos = document.getElementById("listaProdutos");
+        const mensagemVazia = document.getElementById("mensagemVazia");
+
+        const contadorTotal = document.getElementById("contadorTotal");
+        const contadorExibidos = document.getElementById("contadorExibidos");
+        const contadorEspecifico = document.getElementById("contadorEspecifico");
+
+        const alertaGeral = document.getElementById("alertaGeral");
+        const modalExclusaoElemento = document.getElementById("modalExclusao");
+        const nomeProdutoExclusao = document.getElementById("nomeProdutoExclusao");
+        const btnConfirmarExclusao = document.getElementById("btnConfirmarExclusao");
+        const modalExclusao = (typeof bootstrap !== "undefined" && modalExclusaoElemento) ? new bootstrap.Modal(modalExclusaoElemento) : null;
+
+        function calcularPrecoFinal(preco, desconto) { return preco - (preco * desconto / 100); }
+        function formatarMoeda(valor) { return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+        function mostrarAlerta(mensagem, tipo) { alertaGeral.textContent = mensagem; alertaGeral.className = "alert alert-" + tipo + " shadow-sm"; }
+        function ocultarAlerta() { alertaGeral.className = "alert d-none"; alertaGeral.textContent = ""; }
+
+        function limparErros() {
+            [campoNome, campoCategoria, campoAutor, campoPreco, campoDesconto].forEach(c => c.classList.remove("is-invalid"));
+            [erroNome, erroCategoria, erroAutor, erroPreco, erroDesconto].forEach(e => e.textContent = "");
+        }
+
+        function marcarErro(campo, elementoErro, mensagem) {
+            campo.classList.add("is-invalid");
+            elementoErro.textContent = mensagem;
+        }
+
+        function validarFormulario() {
+            limparErros();
+            let valido = true;
+            if (campoNome.value.trim().length < 2) { marcarErro(campoNome, erroNome, "Informe o nome do livro (mín. 2 caracteres)."); valido = false; }
+            if (campoCategoria.value === "") { marcarErro(campoCategoria, erroCategoria, "Selecione uma categoria."); valido = false; }
+            if (campoAutor.value.trim().length < 2) { marcarErro(campoAutor, erroAutor, "Informe o autor (mín. 2 caracteres)."); valido = false; }
+            const preco = Number(campoPreco.value.trim());
+            if (campoPreco.value.trim() === "" || !Number.isFinite(preco) || preco < 0) { marcarErro(campoPreco, erroPreco, "Informe um preço válido (>= 0)."); valido = false; }
+            const desconto = Number(campoDesconto.value.trim());
+            if (campoDesconto.value.trim() === "" || !Number.isFinite(desconto) || desconto < 0 || desconto > 100) { marcarErro(campoDesconto, erroDesconto, "Informe um desconto entre 0 e 100."); valido = false; }
+            return valido;
+        }
+
+        function atualizarContadores(quantidadeExibida) {
+            contadorTotal.textContent = produtos.length;
+            contadorExibidos.textContent = quantidadeExibida;
+            contadorEspecifico.textContent = produtos.filter(item => item.categoria === "Fantasia").length;
+        }
+
+        function criarCardProduto(produto) {
+            const coluna = document.createElement("div");
+            coluna.className = "col";
+
+            const card = document.createElement("div");
+            card.className = "card h-100 shadow-sm card-produto";
+
+            const corpo = document.createElement("div");
+            corpo.className = "card-body d-flex flex-column";
+
+            const topo = document.createElement("div");
+            topo.className = "d-flex justify-content-between align-items-start mb-2";
+
+            const badgeCategoria = document.createElement("span");
+            badgeCategoria.className = "badge bg-primary";
+            badgeCategoria.textContent = produto.categoria;
+
+            const badgeId = document.createElement("span");
+            badgeId.className = "badge bg-light text-secondary border";
+            badgeId.textContent = "ID #" + produto.id;
+
+            topo.append(badgeCategoria, badgeId);
+
+            const titulo = document.createElement("h3");
+            titulo.className = "h5 card-title mb-1";
+            titulo.textContent = produto.nome;
+
+            const autor = document.createElement("p");
+            autor.className = "card-text text-muted small fw-semibold mb-2";
+            autor.textContent = "Autor: " + produto.autor;
+
+            const serie = document.createElement("p");
+            serie.className = "small text-secondary mb-2";
+            serie.textContent = produto.serie || "Edição Padrão";
+
+            const sinopse = document.createElement("p");
+            sinopse.className = "card-text small text-body-secondary mb-3";
+            sinopse.textContent = produto.sinopse || "Livro cadastrado no acervo da Livraria Capivara.";
+
+            const areaPrecos = document.createElement("div");
+            areaPrecos.className = "mt-auto pt-2 border-top";
+
+            const linhaOriginal = document.createElement("div");
+            linhaOriginal.className = "d-flex justify-content-between align-items-center";
+
+            const precoOriginal = document.createElement("span");
+            precoOriginal.className = "preco-antigo";
+            precoOriginal.textContent = formatarMoeda(produto.preco);
+
+            const badgeDesconto = document.createElement("span");
+            badgeDesconto.className = "badge bg-success-subtle text-success border border-success-subtle";
+            badgeDesconto.textContent = produto.desconto + "% OFF";
+
+            linhaOriginal.append(precoOriginal, badgeDesconto);
+
+            const precoFinal = document.createElement("div");
+            precoFinal.className = "preco-final mt-1";
+            precoFinal.textContent = formatarMoeda(calcularPrecoFinal(produto.preco, produto.desconto));
+
+            areaPrecos.append(linhaOriginal, precoFinal);
+            corpo.append(topo, titulo, autor, serie, sinopse, areaPrecos);
+
+            const rodapeCard = document.createElement("div");
+            rodapeCard.className = "card-footer bg-white d-flex gap-2";
+
+            const btnEditar = document.createElement("button");
+            btnEditar.type = "button";
+            btnEditar.className = "btn btn-sm btn-outline-success flex-fill";
+            btnEditar.textContent = "Editar";
+            btnEditar.addEventListener("click", () => iniciarEdicao(produto.id));
+
+            const btnExcluir = document.createElement("button");
+            btnExcluir.type = "button";
+            btnExcluir.className = "btn btn-sm btn-outline-danger flex-fill";
+            btnExcluir.textContent = "Excluir";
+            btnExcluir.addEventListener("click", () => abrirModalExclusao(produto));
+
+            rodapeCard.append(btnEditar, btnExcluir);
+            card.append(corpo, rodapeCard);
+            coluna.append(card);
+            return coluna;
+        }
+
+        function atualizarCatalogo() {
+            const termoBusca = campoBusca.value.trim().toLowerCase();
+            const categoriaSelecionada = filtroCategoria.value;
+            const filtrados = produtos.filter(p => p.nome.toLowerCase().includes(termoBusca) && (categoriaSelecionada === "" || p.categoria === categoriaSelecionada));
+
+            listaProdutos.innerHTML = "";
+            for (const produto of filtrados) {
+                listaProdutos.append(criarCardProduto(produto));
+            }
+            mensagemVazia.classList.toggle("d-none", filtrados.length > 0);
+            atualizarContadores(filtrados.length);
+        }
+
+        function sairModoEdicao() {
+            idEmEdicao = null;
+            formProduto.reset();
+            limparErros();
+            tituloFormulario.textContent = "Cadastrar novo livro";
+            badgeModoEdicao.classList.add("d-none");
+            containerFormulario.classList.remove("card-em-edicao");
+            btnSalvar.textContent = "Cadastrar produto";
+            btnCancelarEdicao.classList.add("d-none");
+        }
+
+        function iniciarEdicao(id) {
+            const produtoEncontrado = produtos.find(item => item.id === id);
+            if (!produtoEncontrado) return;
+            if (containerFormulario.classList.contains("d-none")) {
+                containerFormulario.classList.remove("d-none");
+                btnAlternarFormulario.textContent = "Ocultar formulário";
+            }
+            limparErros();
+            ocultarAlerta();
+            idEmEdicao = produtoEncontrado.id;
+            campoNome.value = produtoEncontrado.nome;
+            campoCategoria.value = produtoEncontrado.categoria;
+            campoAutor.value = produtoEncontrado.autor;
+            campoPreco.value = produtoEncontrado.preco;
+            campoDesconto.value = produtoEncontrado.desconto;
+            tituloFormulario.textContent = "Editando livro (ID #" + idEmEdicao + ")";
+            badgeModoEdicao.classList.remove("d-none");
+            containerFormulario.classList.add("card-em-edicao");
+            btnSalvar.textContent = "Salvar alterações";
+            btnCancelarEdicao.classList.remove("d-none");
+            campoNome.focus();
+        }
+
+        formProduto.addEventListener("submit", function (event) {
+            event.preventDefault();
+            if (!validarFormulario()) {
+                mostrarAlerta("Verifique os campos destacados antes de continuar.", "danger");
+                return;
+            }
+            const dados = {
+                nome: campoNome.value.trim(),
+                categoria: campoCategoria.value,
+                autor: campoAutor.value.trim(),
+                preco: Number(campoPreco.value.trim()),
+                desconto: Number(campoDesconto.value.trim())
+            };
+            if (idEmEdicao === null) {
+                produtos.push({
+                    id: proximoId++,
+                    nome: dados.nome,
+                    categoria: dados.categoria,
+                    autor: dados.autor,
+                    serie: "Novo lançamento • Livraria Capivara",
+                    sinopse: "Título adicionado manualmente ao catálogo.",
+                    preco: dados.preco,
+                    desconto: dados.desconto
+                });
+                formProduto.reset();
+                limparErros();
+                mostrarAlerta("Livro cadastrado com sucesso!", "success");
+            } else {
+                const item = produtos.find(p => p.id === idEmEdicao);
+                if (item) {
+                    Object.assign(item, dados);
+                }
+                sairModoEdicao();
+                mostrarAlerta("Alterações salvas com sucesso!", "success");
+            }
+            atualizarCatalogo();
+            campoNome.focus();
+        });
+
+        btnCancelarEdicao.addEventListener("click", () => { sairModoEdicao(); ocultarAlerta(); });
+
+        function abrirModalExclusao(produto) {
+            idParaExcluir = produto.id;
+            nomeProdutoExclusao.textContent = produto.nome + " (ID #" + produto.id + ")";
+            if (modalExclusao) modalExclusao.show();
+        }
+
+        btnConfirmarExclusao.addEventListener("click", function () {
+            if (idParaExcluir === null) return;
+            produtos = produtos.filter(item => item.id !== idParaExcluir);
+            if (idEmEdicao === idParaExcluir) sairModoEdicao();
+            idParaExcluir = null;
+            if (modalExclusao) modalExclusao.hide();
+            atualizarCatalogo();
+            mostrarAlerta("Livro excluído do catálogo.", "warning");
+        });
+
+        btnAlternarFormulario.addEventListener("click", function () {
+            containerFormulario.classList.toggle("d-none");
+            btnAlternarFormulario.textContent = containerFormulario.classList.contains("d-none") ? "Mostrar formulário" : "Ocultar formulário";
+        });
+
+        campoBusca.addEventListener("input", atualizarCatalogo);
+        filtroCategoria.addEventListener("change", atualizarCatalogo);
+
+        atualizarCatalogo();
+    </script>
+</body>
+</html>

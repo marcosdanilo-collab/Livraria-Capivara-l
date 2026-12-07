@@ -1,0 +1,167 @@
+:root {
+    --verde-escuro: #1b3b2b;
+    --verde-medio: #28543e;
+    --dourado: #d49b35;
+    --dourado-hover: #b88224;
+    --papel-creme: #f7f4ee;
+    --borda-papel: #e2dcd0;
+    --texto-escuro: #1f2923;
+}
+
+body {
+    background-color: var(--papel-creme);
+    color: var(--texto-escuro);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.navbar-livraria {
+    background-color: var(--verde-escuro);
+}
+
+.texto-dourado {
+    color: #f0be59;
+}
+
+.texto-suave {
+    color: #dce6df;
+}
+
+.titulo-verde {
+    color: var(--verde-escuro);
+}
+
+/* Hero Banner */
+.hero-livraria {
+    background: linear-gradient(135deg, #1b3b2b 0%, #10241a 100%);
+    color: #ffffff;
+    border-bottom: 4px solid var(--dourado);
+}
+
+.badge-editorial {
+    background-color: rgba(212, 155, 53, 0.18);
+    color: #f0be59;
+    border: 1px solid rgba(240, 190, 89, 0.4);
+    font-weight: 600;
+}
+
+.cartao-destaque-hero {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(4px);
+}
+
+/* Botões */
+.btn-dourado {
+    background-color: var(--dourado);
+    border-color: var(--dourado);
+    color: #16241c;
+    font-weight: 700;
+}
+
+.btn-dourado:hover,
+.btn-dourado:focus {
+    background-color: var(--dourado-hover);
+    border-color: var(--dourado-hover);
+    color: #16241c;
+}
+
+/* Painel de Busca e Contadores */
+.painel-busca {
+    background-color: #ffffff;
+    border: 1px solid var(--borda-papel);
+}
+
+.selo-contador {
+    background-color: #eef2ef;
+    color: var(--verde-escuro);
+    border: 1px solid #d5dfd8;
+    font-size: 0.85rem;
+    padding: 0.5rem 0.85rem;
+}
+
+.selo-fantasia {
+    background-color: var(--verde-escuro);
+    color: #f0be59;
+    font-size: 0.85rem;
+    padding: 0.5rem 0.85rem;
+}
+
+/* Cards de Livros */
+.card-produto {
+    border: 1px solid var(--borda-papel);
+    border-top: 4px solid var(--dourado);
+    border-radius: 14px;
+    background-color: #ffffff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-produto:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 24px rgba(27, 59, 43, 0.12) !important;
+}
+
+.card-produto .badge.bg-primary {
+    background-color: var(--verde-medio) !important;
+}
+
+.card-produto .card-title {
+    color: var(--verde-escuro);
+    font-weight: 700;
+}
+
+.preco-antigo {
+    text-decoration: line-through;
+    color: #7c8781;
+    font-size: 0.88rem;
+}
+
+.preco-final {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #1e7e34;
+}
+
+/* Seção Sobre */
+.bloco-sobre-lateral {
+    background: linear-gradient(160deg, var(--verde-escuro) 0%, var(--verde-medio) 100%);
+}
+
+.icone-sobre {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    background-color: #eef3ef;
+    color: var(--verde-escuro);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+/* Formulário */
+.cabecalho-form {
+    background-color: #eef2ef;
+    color: var(--verde-escuro);
+    border-bottom: 1px solid var(--borda-papel);
+}
+
+.card-em-edicao {
+    border: 2px solid var(--dourado) !important;
+}
+
+/* Rodapé */
+.footer-livraria {
+    background-color: #10241a;
+    border-top: 4px solid var(--dourado);
+}
+
+/* Foco visível */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid var(--dourado);
+    outline-offset: 2px;
+}
