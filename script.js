@@ -75,6 +75,14 @@ let proximoId = 8;
 let idEmEdicao = null;
 let idParaExcluir = null;
 
+// Estado do Carrinho e Usuários
+let carrinho = [];
+let usuarios = [
+    { nome: "Marcos Danilo", email: "marcos@livraria.com", senha: "1234" }
+];
+let usuarioLogado = null;
+
+// Elementos do DOM — Acervo
 const formProduto = document.getElementById("formProduto");
 const containerFormulario = document.getElementById("containerFormulario");
 const btnAlternarFormulario = document.getElementById("btnAlternarFormulario");
@@ -110,8 +118,31 @@ const modalExclusaoElemento = document.getElementById("modalExclusao");
 const nomeProdutoExclusao = document.getElementById("nomeProdutoExclusao");
 const btnConfirmarExclusao = document.getElementById("btnConfirmarExclusao");
 
+// Elementos do DOM — Login e Cadastro
+const modalContaElemento = document.getElementById("modalConta");
+const alertaConta = document.getElementById("alertaConta");
+const formLogin = document.getElementById("formLogin");
+const formCadastroUsuario = document.getElementById("formCadastroUsuario");
+const areaDeslogado = document.getElementById("areaDeslogado");
+const areaLogado = document.getElementById("areaLogado");
+const nomeUsuarioLogado = document.getElementById("nomeUsuarioLogado");
+const btnSairConta = document.getElementById("btnSairConta");
+
+// Elementos do DOM — Carrinho
+const badgeCarrinho = document.getElementById("badgeCarrinho");
+const carrinhoVazio = document.getElementById("carrinhoVazio");
+const listaCarrinho = document.getElementById("listaCarrinho");
+const rodapeCarrinho = document.getElementById("rodapeCarrinho");
+const valorTotalCarrinho = document.getElementById("valorTotalCarrinho");
+const btnFinalizarCompra = document.getElementById("btnFinalizarCompra");
+const btnLimparCarrinho = document.getElementById("btnLimparCarrinho");
+
 const modalExclusao = (typeof bootstrap !== "undefined" && modalExclusaoElemento)
     ? new bootstrap.Modal(modalExclusaoElemento)
+    : null;
+
+const modalConta = (typeof bootstrap !== "undefined" && modalContaElemento)
+    ? new bootstrap.Modal(modalContaElemento)
     : null;
 
 function calcularPrecoFinal(preco, desconto) {
@@ -135,6 +166,225 @@ function ocultarAlerta() {
     alertaGeral.textContent = "";
 }
 
+function mostrarAlertaConta(mensagem, tipo) {
+    alertaConta.textContent = mensagem;
+    alertaConta.className = "alert alert-" + tipo + " small py-2";
+}
+
+// ==========================================
+// LOGIN E CADASTRO DE CLIENTES
+// ==========================================
+function atualizarEstadoUsuario() {
+    if (usuarioLogado) {
+        areaDeslogado.classList.add("d-none");
+        areaLogado.classList.remove("d-none");
+        areaLogado.classList.add("d-flex");
+        nomeUsuarioLogado.textContent = usuarioLogado.nome.split(" ")[0];
+    } else {
+        areaDeslogado.classList.remove("d-none");
+        areaLogado.classList.add("d-none");
+        areaLogado.classList.remove("d-flex");
+    }
+}
+
+formCadastroUsuario.addEventListener("submit", function (event) {
+    event.preventDefault();
+    const nome = document.getElementById("cadNome").value.trim();
+    const email = document.getElementById("cadEmail").value.trim().toLowerCase();
+    const senha = document.getElementById("cadSenha").value.trim();
+
+    if (nome.length < 2) {
+        mostrarAlertaConta("Informe seu nome completo.", "danger");
+        return;
+    }
+    if (!email.includes("@") || email.length < 5) {
+        mostrarAlertaConta("Informe um e-mail válido.", "danger");
+        return;
+    }
+    if (senha.length < 4) {
+        mostrarAlertaConta("A senha deve ter pelo menos 4 caracteres.", "danger");
+        return;
+    }
+
+    const jaExiste = usuarios.some(u => u.email === email);
+    if (jaExiste) {
+        mostrarAlertaConta("Este e-mail já está cadastrado. Faça login.", "warning");
+        return;
+    }
+
+    const novoUsuario = { nome: nome, email: email, senha: senha };
+    usuarios.push(novoUsuario);
+    usuarioLogado = novoUsuario;
+
+    formCadastroUsuario.reset();
+    alertaConta.className = "alert d-none";
+    atualizarEstadoUsuario();
+    if (modalConta) modalConta.hide();
+    mostrarAlerta("Conta criada com sucesso! Bem-vindo(a), " + nome + "!", "success");
+});
+
+formLogin.addEventListener("submit", function (event) {
+    event.preventDefault();
+    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const senha = document.getElementById("loginSenha").value.trim();
+
+    if (email === "" || senha === "") {
+        mostrarAlertaConta("Preencha o e-mail e a senha.", "danger");
+        return;
+    }
+
+    const encontrado = usuarios.find(u => u.email === email && u.senha === senha);
+    if (!encontrado) {
+        mostrarAlertaConta("E-mail ou senha incorretos.", "danger");
+        return;
+    }
+
+    usuarioLogado = encontrado;
+    formLogin.reset();
+    alertaConta.className = "alert d-none";
+    atualizarEstadoUsuario();
+    if (modalConta) modalConta.hide();
+    mostrarAlerta("Login realizado com sucesso! Bem-vindo(a) de volta, " + encontrado.nome + ".", "success");
+});
+
+btnSairConta.addEventListener("click", function () {
+    usuarioLogado = null;
+    atualizarEstadoUsuario();
+    mostrarAlerta("Você saiu da sua conta.", "info");
+});
+
+// ==========================================
+// CARRINHO DE COMPRAS
+// ==========================================
+function adicionarAoCarrinho(produto) {
+    const itemExistente = carrinho.find(item => item.id === produto.id);
+    if (itemExistente) {
+        itemExistente.quantidade++;
+    } else {
+        carrinho.push({
+            id: produto.id,
+            nome: produto.nome,
+            autor: produto.autor,
+            precoUnitario: calcularPrecoFinal(produto.preco, produto.desconto),
+            quantidade: 1
+        });
+    }
+    atualizarCarrinho();
+    mostrarAlerta("\"" + produto.nome + "\" foi adicionado ao carrinho!", "success");
+}
+
+function alterarQuantidadeCarrinho(id, delta) {
+    const item = carrinho.find(i => i.id === id);
+    if (!item) return;
+
+    item.quantidade += delta;
+    if (item.quantidade <= 0) {
+        carrinho = carrinho.filter(i => i.id !== id);
+    }
+    atualizarCarrinho();
+}
+
+function atualizarCarrinho() {
+    let totalItens = 0;
+    let totalValor = 0;
+
+    for (const item of carrinho) {
+        totalItens += item.quantidade;
+        totalValor += item.precoUnitario * item.quantidade;
+    }
+
+    badgeCarrinho.textContent = totalItens;
+    listaCarrinho.innerHTML = "";
+
+    if (carrinho.length === 0) {
+        carrinhoVazio.classList.remove("d-none");
+        rodapeCarrinho.classList.add("d-none");
+        return;
+    }
+
+    carrinhoVazio.classList.add("d-none");
+    rodapeCarrinho.classList.remove("d-none");
+    valorTotalCarrinho.textContent = formatarMoeda(totalValor);
+
+    for (const item of carrinho) {
+        const box = document.createElement("div");
+        box.className = "item-carrinho p-3";
+
+        const linhaTitulo = document.createElement("div");
+        linhaTitulo.className = "d-flex justify-content-between align-items-start gap-2 mb-1";
+
+        const nomeLivro = document.createElement("strong");
+        nomeLivro.className = "small titulo-verde";
+        nomeLivro.textContent = item.nome;
+
+        const btnRemover = document.createElement("button");
+        btnRemover.type = "button";
+        btnRemover.className = "btn btn-sm text-danger p-0";
+        btnRemover.textContent = "Remover";
+        btnRemover.addEventListener("click", function () {
+            carrinho = carrinho.filter(i => i.id !== item.id);
+            atualizarCarrinho();
+        });
+
+        linhaTitulo.append(nomeLivro, btnRemover);
+
+        const linhaControles = document.createElement("div");
+        linhaControles.className = "d-flex justify-content-between align-items-center mt-2";
+
+        const grupoQtd = document.createElement("div");
+        grupoQtd.className = "btn-group btn-group-sm";
+
+        const btnMenos = document.createElement("button");
+        btnMenos.type = "button";
+        btnMenos.className = "btn btn-outline-secondary";
+        btnMenos.textContent = "-";
+        btnMenos.addEventListener("click", () => alterarQuantidadeCarrinho(item.id, -1));
+
+        const spanQtd = document.createElement("span");
+        spanQtd.className = "btn btn-light disabled fw-bold";
+        spanQtd.textContent = item.quantidade;
+
+        const btnMais = document.createElement("button");
+        btnMais.type = "button";
+        btnMais.className = "btn btn-outline-secondary";
+        btnMais.textContent = "+";
+        btnMais.addEventListener("click", () => alterarQuantidadeCarrinho(item.id, 1));
+
+        grupoQtd.append(btnMenos, spanQtd, btnMais);
+
+        const subtotal = document.createElement("span");
+        subtotal.className = "fw-bold text-success small";
+        subtotal.textContent = formatarMoeda(item.precoUnitario * item.quantidade);
+
+        linhaControles.append(grupoQtd, subtotal);
+        box.append(linhaTitulo, linhaControles);
+        listaCarrinho.append(box);
+    }
+}
+
+btnLimparCarrinho.addEventListener("click", function () {
+    carrinho = [];
+    atualizarCarrinho();
+});
+
+btnFinalizarCompra.addEventListener("click", function () {
+    if (carrinho.length === 0) return;
+
+    if (!usuarioLogado) {
+        if (modalConta) modalConta.show();
+        mostrarAlertaConta("Faça login ou crie uma conta para finalizar seu pedido.", "warning");
+        return;
+    }
+
+    const total = valorTotalCarrinho.textContent;
+    carrinho = [];
+    atualizarCarrinho();
+    mostrarAlerta("Pedido finalizado com sucesso para " + usuarioLogado.nome + " (Total: " + total + ")!", "success");
+});
+
+// ==========================================
+// CATÁLOGO E CRUD DE LIVROS
+// ==========================================
 function limparErros() {
     const campos = [campoNome, campoCategoria, campoAutor, campoPreco, campoDesconto];
     const erros = [erroNome, erroCategoria, erroAutor, erroPreco, erroDesconto];
@@ -271,10 +521,18 @@ function criarCardProduto(produto) {
     linhaOriginal.append(precoOriginal, badgeDesconto);
 
     const precoFinal = document.createElement("div");
-    precoFinal.className = "preco-final mt-1";
+    precoFinal.className = "preco-final mt-1 mb-2";
     precoFinal.textContent = formatarMoeda(calcularPrecoFinal(produto.preco, produto.desconto));
 
-    areaPrecos.append(linhaOriginal, precoFinal);
+    const btnComprar = document.createElement("button");
+    btnComprar.type = "button";
+    btnComprar.className = "btn btn-dourado btn-sm w-100";
+    btnComprar.textContent = "+ Adicionar ao Carrinho";
+    btnComprar.addEventListener("click", function () {
+        adicionarAoCarrinho(produto);
+    });
+
+    areaPrecos.append(linhaOriginal, precoFinal, btnComprar);
     corpo.append(topo, titulo, autor, serie, sinopse, areaPrecos);
 
     const rodapeCard = document.createElement("div");
@@ -341,14 +599,7 @@ function sairModoEdicao() {
 }
 
 function iniciarEdicao(id) {
-    let produtoEncontrado = null;
-    for (const item of produtos) {
-        if (item.id === id) {
-            produtoEncontrado = item;
-            break;
-        }
-    }
-
+    const produtoEncontrado = produtos.find(item => item.id === id);
     if (!produtoEncontrado) return;
 
     if (containerFormulario.classList.contains("d-none")) {
@@ -409,15 +660,13 @@ formProduto.addEventListener("submit", function (event) {
         limparErros();
         mostrarAlerta("Livro cadastrado com sucesso!", "success");
     } else {
-        for (const item of produtos) {
-            if (item.id === idEmEdicao) {
-                item.nome = dados.nome;
-                item.categoria = dados.categoria;
-                item.autor = dados.autor;
-                item.preco = dados.preco;
-                item.desconto = dados.desconto;
-                break;
-            }
+        const item = produtos.find(p => p.id === idEmEdicao);
+        if (item) {
+            item.nome = dados.nome;
+            item.categoria = dados.categoria;
+            item.autor = dados.autor;
+            item.preco = dados.preco;
+            item.desconto = dados.desconto;
         }
         sairModoEdicao();
         mostrarAlerta("Alterações salvas com sucesso!", "success");
@@ -443,9 +692,8 @@ function abrirModalExclusao(produto) {
 btnConfirmarExclusao.addEventListener("click", function () {
     if (idParaExcluir === null) return;
 
-    produtos = produtos.filter(function (item) {
-        return item.id !== idParaExcluir;
-    });
+    produtos = produtos.filter(item => item.id !== idParaExcluir);
+    carrinho = carrinho.filter(item => item.id !== idParaExcluir);
 
     if (idEmEdicao === idParaExcluir) {
         sairModoEdicao();
@@ -456,6 +704,7 @@ btnConfirmarExclusao.addEventListener("click", function () {
         modalExclusao.hide();
     }
     atualizarCatalogo();
+    atualizarCarrinho();
     mostrarAlerta("Livro excluído do catálogo.", "warning");
 });
 
@@ -472,3 +721,4 @@ campoBusca.addEventListener("input", atualizarCatalogo);
 filtroCategoria.addEventListener("change", atualizarCatalogo);
 
 atualizarCatalogo();
+atualizarCarrinho();

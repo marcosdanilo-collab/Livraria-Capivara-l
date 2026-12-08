@@ -67,6 +67,16 @@ body {
     color: #16241c;
 }
 
+/* Abas de Login/Cadastro */
+#abasConta .nav-link {
+    color: var(--verde-escuro);
+}
+
+#abasConta .nav-link.active {
+    background-color: var(--verde-escuro);
+    color: #ffffff;
+}
+
 /* Painel de Busca e Contadores */
 .painel-busca {
     background-color: #ffffff;
@@ -121,6 +131,13 @@ body {
     font-size: 1.3rem;
     font-weight: 800;
     color: #1e7e34;
+}
+
+/* Item do Carrinho */
+.item-carrinho {
+    background-color: #f9f8f4;
+    border: 1px solid var(--borda-papel);
+    border-radius: 10px;
 }
 
 /* Seção Sobre */
